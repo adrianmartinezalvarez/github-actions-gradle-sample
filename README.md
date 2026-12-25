@@ -34,3 +34,9 @@ Stop the service with Ctrl+C. If another app uses 8080, run `bash gradlew bootRu
 [The build](build.gradle) uses the Spring Boot 4.2.1 BOM, Java 21, compiler warnings as errors, JUnit and PMD error-prone and security rules on both Java source sets. The [wrapper properties](gradle/wrapper/gradle-wrapper.properties) include the official Gradle 9.9.4 binary checksum. Confirm any version change against the [Gradle distribution checksums](https://gradle.org/release-checksums/).
 
 Dependabot checks Gradle and Actions monthly. The [scheduled review](.github/workflows/monthly-security.yml) scans Git history, source and dependencies independently. This sample has no database, credentials, deployment job or public listener.
+
+## Check the packaged libraries
+
+After a clean build, run `bash scripts/check-runtime.sh build/libs` with Trivy 0.77.0 and jq installed. The [script](scripts/check-runtime.sh) copies one executable JAR to a temporary directory and checks its nested Spring Boot libraries. It fails on an incomplete scan, missing package evidence or any fixable high or critical finding. If several versions are present, clean the output and build again.
+
+CI verifies the scanner download against its SHA-256 digest and runs the same check after the tests. Only counts are printed. A successful run covers recognized packages in the executable at scan time. Test tools and build plugins are outside this artifact check.
